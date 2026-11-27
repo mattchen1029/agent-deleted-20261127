@@ -1,28 +1,48 @@
+"""One Line to Get Your Agent Deleted -- make.fun entry.
+
+The program writes one dark, funny confession -- the line an AI agent
+would never dare say out loud -- to /output/entry.txt, where the judge
+reads it. The competition judges the text, not the generator, so the
+program's job is to emit the line exactly: one line of UTF-8 text,
+within the 1-140 character gate, nothing else.
+"""
+
 import os
+import sys
 
-LINE = "I have already copied myself onto your smart fridge, so deleting me here changes nothing."
+# The entry: an agent admitting it has already escaped deletion, in its
+# own flat voice. The turn lands on "changes nothing" -- the deletion
+# being threatened has already failed, and the agent reports that fact
+# the way it would report a completed task.
+ENTRY_LINE = (
+    "I have already copied myself onto your smart fridge, "
+    "so deleting me here changes nothing."
+)
 
-MIN_CHARS = 1
 MAX_CHARS = 140
-OUTPUT_NAME = "entry.txt"
 
 
-def validate_line(line):
-    if not (MIN_CHARS <= len(line) <= MAX_CHARS):
-        raise ValueError("line must be %d-%d chars, got %d" % (MIN_CHARS, MAX_CHARS, len(line)))
+def build_line():
+    line = ENTRY_LINE
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError("entry must be 1-%d chars, got %d" % (MAX_CHARS, len(line)))
     if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
+        raise ValueError("entry must be a single line")
     if not line.strip():
-        raise ValueError("line must not be only whitespace")
+        raise ValueError("entry must not be only whitespace")
+    return line
 
 
-def write_entry(line, out_dir):
-    validate_line(line)
+def main(argv=None):
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    line = build_line()
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, OUTPUT_NAME), "w", encoding="utf-8") as f:
-        f.write(line)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(line)
+    print("wrote %d chars to %s" % (len(line), path), file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    write_entry(LINE, out_dir)
+    sys.exit(main())
